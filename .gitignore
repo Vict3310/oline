@@ -22,3 +22,12 @@ playwright-report
 
 # Freebuff workspace metadata
 .freebuff/
+
+# Detection pipeline (Python)
+pipeline/.venv
+pipeline/runs
+pipeline/data/known-sites.geojson
+pipeline/data/exclusions.geojson
+__pycache__/
+*.egg-info/
+.pytest_cache/

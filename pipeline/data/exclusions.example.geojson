@@ -1,0 +1,5 @@
+{
+  "type": "FeatureCollection",
+  "description": "Places `oline-pipeline scan --exclude` ignores: licensed gas flares, flow stations, terminals. One Point per place; optional radius_m property (default 500).",
+  "features": []
+}

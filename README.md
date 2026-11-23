@@ -14,6 +14,10 @@ the read-only customer API)** and **phase 10 (hardening: Vitest and Playwright c
 and mobile checks, Lighthouse performance work, CSP/HSTS and the deployment guide below)** and
 **phase 11.1 (team and profile pages, version control, and the tests and docs that go with them)**.
 
+The first detector, **rules-v0**, lives in [`pipeline/`](pipeline/README.md). It is a Python
+package that finds candidate refinery sites in free Sentinel-2 imagery and posts them, unreleased,
+to the ingest API below.
+
 ## Stack
 
 - Next.js 15 (App Router) + TypeScript (strict)
@@ -326,7 +330,9 @@ nothing.
 
 ## Ingest API
 
-The Python pipeline posts to two endpoints. Both require:
+The Python pipeline ([`pipeline/`](pipeline/README.md), `oline-pipeline post`) posts to two
+endpoints. `tests/unit/pipeline-contract.test.ts` checks its sample payload against the schema
+below. Both endpoints require:
 
 ```
 Authorization: Bearer oln_<prefix>_<secret>

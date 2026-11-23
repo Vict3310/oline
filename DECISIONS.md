@@ -348,6 +348,30 @@ panel with underlined inputs, pill status labels and hairline rules — no new v
   sidebar and both account menus), so the existing bottom navigation keeps its tap targets at
   320 px.
 
+## Detection pipeline (rules-v0)
+
+- **Lives in `pipeline/`, in this repository:** the pitch brief's eight-week goal is a working
+  demo, and the web platform had no detector behind its ingest API. Keeping the Python package
+  here lets one contract fixture (`pipeline/tests/fixtures/sample-batch.json`) be checked by pytest
+  on the producing side and by Vitest against the zod schema and image decoder on the receiving
+  side. It can move to its own repository once it runs on a schedule.
+- **Earth Search, not Earth Engine:** the public Sentinel-2 L2A catalogue on AWS needs no account,
+  and Copernicus data is free for commercial use. Earth Engine's free tier is non-commercial, so a
+  paid pilot would need a licence anyway.
+- **Rules before a model:** there are no labelled Niger Delta sites yet. rules-v0 (a scar rule on
+  before/after composites plus a shortwave-infrared hotspot rule on every scene) produces candidates
+  that analysts confirm or reject. Those verdicts become the training labels for a later model.
+- **Scene Classification class 2 ("dark area") is kept as clear:** oil-stained and charred ground
+  falls in that class, so masking it as cloud shadow would hide the target.
+- **Hotspots use reflectance × solar irradiance:** the Normalised Hotspot Indices were defined on
+  radiance; scaling L2A reflectance by each band's exo-atmospheric irradiance restores the band
+  ratios they rely on.
+- **One tile, one 20 m grid per run:** scenes are read straight onto a grid snapped to the tile, so
+  composites need no resampling between dates. A box that spans two tiles uses the tile with best
+  coverage.
+- **The pipeline never sets `critical`, and never releases:** alerts arrive unreleased with a
+  heuristic confidence, and the analyst decides severity at release, in line with responsible use.
+
 ## Known gaps before launch
 
 - TOTP 2FA, Turnstile/hCaptcha on public forms and configurable session timeout.
