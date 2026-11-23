@@ -3070,6 +3070,7 @@ body:before {
   padding-bottom: 2px;
 }
 .alert-table-wrap {
+  position: relative;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.35);
   overflow-x: auto;
@@ -4320,6 +4321,11 @@ kbd {
   display: grid;
   gap: 22px;
 }
+/* Grid items default to min-content, which let the 860px alert table widen the
+   whole page instead of scrolling inside its wrapper. */
+.settings-stack > * {
+  min-width: 0;
+}
 .settings-form {
   display: grid;
   gap: 14px;
@@ -4952,5 +4958,67 @@ kbd {
     grid-column: 1 / -1;
     justify-self: start;
     align-self: start;
+  }
+}
+
+/* ===== team & profile ===== */
+.team-table td {
+  vertical-align: middle;
+}
+.team-email {
+  overflow-wrap: anywhere;
+}
+.team-role {
+  min-width: 150px;
+}
+.team-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.team-actions .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  white-space: nowrap;
+}
+.team-danger {
+  color: var(--critical);
+}
+.team-you {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5f646c;
+  vertical-align: middle;
+}
+/* The phone tab bar keeps six destinations; Team and Profile live in the
+   account menu on small screens. */
+@media (max-width: 900px) {
+  .app-nav a.nav-secondary {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .team-actions .link {
+    min-height: 44px;
+  }
+  .team-role {
+    min-width: 130px;
+    min-height: 44px;
+  }
+  #invite-email,
+  #invite-role,
+  #profile-name,
+  #profile-phone,
+  #password-new,
+  #password-confirm {
+    min-height: 44px;
   }
 }

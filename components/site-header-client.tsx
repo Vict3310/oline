@@ -14,6 +14,7 @@ export type HeaderUser = {
   roleLabel: string;
   dashboardHref: string;
   canSettings: boolean;
+  canTeam: boolean;
   isStaff: boolean;
 };
 
@@ -59,7 +60,9 @@ export function SiteHeaderClient({ user }: { user: HeaderUser | null }) {
   const accountLinks: UserMenuLink[] = user
     ? [
         { href: user.dashboardHref, label: user.isStaff ? "Staff console" : "Dashboard" },
+        ...(user.canTeam ? [{ href: "/app/team", label: "Team" }] : []),
         ...(user.canSettings ? [{ href: "/app/settings", label: "Settings" }] : []),
+        ...(!user.isStaff ? [{ href: "/app/profile", label: "Profile" }] : []),
         ...(user.isStaff ? [{ href: "/app", label: "Customer workspace" }] : []),
         { href: "/", label: "Public site" },
       ]
@@ -163,9 +166,19 @@ export function SiteHeaderClient({ user }: { user: HeaderUser | null }) {
                   <Link className="btn btn-primary" href={user.dashboardHref} onClick={() => setMenuOpen(false)}>
                     Go to dashboard
                   </Link>
+                  {user.canTeam ? (
+                    <Link className="btn" href="/app/team" onClick={() => setMenuOpen(false)}>
+                      Team
+                    </Link>
+                  ) : null}
                   {user.canSettings ? (
                     <Link className="btn" href="/app/settings" onClick={() => setMenuOpen(false)}>
                       Settings
+                    </Link>
+                  ) : null}
+                  {!user.isStaff ? (
+                    <Link className="btn" href="/app/profile" onClick={() => setMenuOpen(false)}>
+                      Profile
                     </Link>
                   ) : null}
                   {user.isStaff ? (

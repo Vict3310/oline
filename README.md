@@ -11,7 +11,8 @@ organisations, review queue, demo board, users, audit log, system health)** and 
 API with signed keys and dedupe, release-driven email/SMS/WhatsApp/webhook notifications)** and
 **phase 9 (weekly PDF reports with Vercel Cron, notification rules builder, API keys, webhooks and
 the read-only customer API)** and **phase 10 (hardening: Vitest and Playwright coverage, accessibility
-and mobile checks, Lighthouse performance work, CSP/HSTS and the deployment guide below)**.
+and mobile checks, Lighthouse performance work, CSP/HSTS and the deployment guide below)** and
+**phase 11.1 (team and profile pages, version control, and the tests and docs that go with them)**.
 
 ## Stack
 
@@ -84,9 +85,14 @@ PERF_URL=http://localhost:3101 npm run perf
   headings use `mix-blend-mode: difference`; axe cannot compute their rendered colour, so those
   blocks alone are excluded and the reason is noted in `tests/e2e/quality.spec.ts`.
 
+- `tests/e2e/team.spec.ts` covers an invite appearing as pending and being revoked, an analyst role
+  change and restore, the analyst's redirect away from `/app/team`, and a profile name update and
+  restore. Every row it creates is removed in `finally`.
+
 The mobile performance work is deliberately conditional: GSAP and Lenis load only for fine-pointer
-screens wider than 900 px, and off-screen mobile sections use `content-visibility` with measured
-intrinsic heights. The desktop choreography is unchanged.
+screens wider than 900 px. Phones get the same content without scroll choreography, and no
+`content-visibility` or intrinsic-size hints are used (they made the hero's first-screen fit and
+the axe checks harder to reason about). The desktop choreography is unchanged.
 
 ## Security headers
 
@@ -108,7 +114,9 @@ HSTS is safe behind TLS and ignored on plain-HTTP localhost.
 | `/login`, `/signup` | public | Password + magic-link sign in, organisation signup |
 | `/forgot-password`, `/reset-password` | public | Account recovery |
 | `/invite/[token]` | public (token) | Accept an invite and set a password |
-| `/app` | active org member | Workspace overview, team invites for org admins |
+| `/app` | active org member | Workspace overview |
+| `/app/team` | org admin | Members, role changes, member removal and pending invites |
+| `/app/profile` | active org member | Own details, account summary and password change |
 | `/app/map` | active org member | Live alerts map: watch areas, filters, heatmap, realtime |
 | `/app/alerts` | active org member | Alert table: filters, sorting, pagination, CSV export |
 | `/app/alerts/[id]` | active org member | Alert detail, before/after slider, timeline, verification, field photos |
@@ -300,6 +308,21 @@ pending QA detections) and are limited to 120 requests a minute per key. Alerts 
 `since`/`until` (ISO dates, default last 30 days), `severity`, `status`, `type`, `area_id`, `limit`
 (max 500) and `offset`. Responses are `Cache-Control: no-store` and carry an explicit
 `unverified_ai_flag` caveat.
+
+## Team and profile
+
+`/app/team` is org-admin only; everyone else is redirected to `/app`. Members come from `profiles`
+under RLS and are enriched with email and last sign-in from the Auth admin API. The page invites
+people (moved here from the overview), resends or revokes pending invites, and changes roles.
+Role changes use the session client so the `guard_profile_updates` trigger still applies, and
+removing someone deletes the auth user with the service role, which cascades to their profile. The
+action refuses to remove yourself or the last admin, and the table disables those buttons.
+
+`/app/profile` is available to every active member and shows only real fields: name, email, phone,
+role, organisation and status. Name and phone are edited through a self-scoped update, and the
+password form calls `supabase.auth.updateUser` with the same 12-character rule as reset. Two-factor
+authentication is not implemented; the page says so rather than presenting a switch that does
+nothing.
 
 ## Ingest API
 

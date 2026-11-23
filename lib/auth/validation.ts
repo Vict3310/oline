@@ -7,6 +7,9 @@ const password = z
   .min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`)
   .max(72, "Passwords are limited to 72 characters.");
 
+/** Shared with the profile password form so both use the same rule. */
+export const passwordSchema = password;
+
 const email = z.string().trim().min(1, "Enter your email address.").email("Enter a valid email address.").max(200);
 
 const optionalText = (max: number) =>

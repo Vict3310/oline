@@ -11,8 +11,9 @@ export async function WorkspaceBar() {
 
   const links: UserMenuLink[] = [
     { href: staff ? "/admin" : "/app", label: staff ? "Staff console" : "Dashboard" },
+    ...(!staff ? [{ href: "/app/profile", label: "Profile" }] : []),
     ...(canManageOrganisation(role) && !staff
-      ? [{ href: "/app/settings", label: "Settings" }]
+      ? [{ href: "/app/team", label: "Team" }, { href: "/app/settings", label: "Settings" }]
       : []),
     ...(staff ? [{ href: "/app", label: "Customer workspace" }] : []),
     { href: "/", label: "Public site" },

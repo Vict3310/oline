@@ -52,7 +52,11 @@ panel with underlined inputs, pill status labels and hairline rules — no new v
   webhook endpoints with a test button, and the read-only customer API (`/api/v1/alerts`,
   `/api/v1/watch-areas`).
 
-The hardening pass remains (phase 10).
+- **Phase 10 — Hardening:** Vitest unit and integration coverage (including the live RLS test),
+  Playwright flows, axe accessibility, the Lighthouse mobile budget, CSP/HSTS and the deployment
+  guide.
+- **Phase 11.1 — Team and profile:** the member-facing gaps (`/app/team`, `/app/profile`), version
+  control for the repository, and the tests and docs that cover them.
 
 ## Choices made where the brief left room
 
@@ -133,8 +137,8 @@ The hardening pass remains (phase 10).
 - Without Supabase credentials the auth screens render a setup notice and `/app`, `/admin` and
   `/pending` redirect to `/login`. Registration, login, invite acceptance and RLS cannot be
   exercised until a project is connected and the migrations applied.
-- RLS isolation tests (org A cannot read org B) are not written yet; they belong with the phase 10
-  test pass.
+- RLS isolation is covered by `tests/integration/rls.test.ts`, which skips when Supabase
+  credentials are absent rather than pretending a mock proves a policy.
 - Phase 4: the map was exercised in a browser through a temporary fixture route (removed afterwards)
   — vector tiles, watch-area layers, all markers inside the frame, marker panel, window filter,
   basemap and heatmap toggles, MapLibre worker load and a clean console. Mobile layout was not
@@ -308,10 +312,10 @@ The hardening pass remains (phase 10).
   Auth limit or waiting for the window. The test submits unique addresses and cleans them up.
 - **Mobile performance is conditional:** GSAP and Lenis are dynamically imported only for fine-pointer
   screens wider than 900 px. Mobile keeps the same content without scroll choreography, which removes
-  seconds of ScrollTrigger layout work. Off-screen mobile sections use `content-visibility: auto`
-  with measured intrinsic heights (not a blanket 1200 px), so their geometry stays correct for axe
-  and scrolling. Lighthouse is measured as the median of three mobile runs because a single run on a
-  busy workstation varied by ~10 points.
+  seconds of ScrollTrigger layout work. The `content-visibility: auto` experiment was removed: it
+  interacted badly with the hero's first-screen fit and made axe and scroll geometry harder to
+  verify, and the mobile bundle no longer needs it. Lighthouse is measured as the median of three
+  mobile runs because a single run on a busy workstation varied by ~10 points.
 - **Axe exclusions are narrow:** `.projects-head` and `.project-copy` use
   `mix-blend-mode: difference` over imagery; axe evaluates the raw white-on-paper pair rather than the
   blended pixels. Those two blocks are excluded and the reason is in the test. The real contrast
@@ -321,6 +325,28 @@ The hardening pass remains (phase 10).
   every route. Next needs inline bootstrap scripts, so the policy keeps `'unsafe-inline'` until a
   nonce proxy is added; it still blocks third-party script origins, objects and framing. HSTS is
   emitted in all environments (browsers ignore it on plain-HTTP localhost).
+
+## Phase 11.1 decisions
+
+- **Version control starts with a baseline commit:** the repository had none, so phases 1–10 and
+  the recent navigation/landing fixes were committed first, then this phase on top. `.freebuff/` is
+  ignored because it holds desktop tool state, not project source. No remote is configured and
+  nothing was pushed.
+- **Rules live in `lib/team/rules.ts`:** self-change, staff-role, assignable-role and last-admin
+  guards are pure functions, so Vitest proves the rules without a session. The server actions run
+  the same guards again after re-reading the target from the database; the UI only mirrors them.
+- **Removal uses the service role:** `profiles` has no delete policy or grant (org admins should not
+  be able to wipe profile rows directly), so deleting the auth user is the supported path; the
+  profile cascades. Reference numbers and the audit entry stay in place.
+- **Resend rotates the secret:** an invite never keeps its old link. The new token hash and a fresh
+  seven-day expiry replace the old values, and the plain token appears only in the email or the
+  on-screen link when no mailer is configured.
+- **Profile editing stays self-scoped:** the update filters on `id = auth.uid()`, and the password
+  change uses the shared 12-character schema from `lib/auth/validation.ts`, so reset and profile
+  cannot drift apart. 2FA is stated as unavailable instead of being faked.
+- **Phones keep six tabs:** Team and Profile are hidden from the mobile tab bar (they remain in the
+  sidebar and both account menus), so the existing bottom navigation keeps its tap targets at
+  320 px.
 
 ## Known gaps before launch
 

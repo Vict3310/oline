@@ -1,33 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { InvitePanel } from "@/components/app/invite-panel";
 import { canManageTeam, ROLE_LABELS, isStaff } from "@/lib/auth/roles";
 import { requireWorkspace } from "@/lib/auth/session";
-import { createServerSupabase } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Workspace",
   robots: { index: false, follow: false },
 };
 
-type PendingInvite = { id: string; email: string; role: string; expires_at: string };
-
 export default async function WorkspaceHomePage() {
   const { user, profile, organisation } = await requireWorkspace("/app");
-  const supabase = await createServerSupabase();
-
-  let invites: PendingInvite[] = [];
-  if (supabase && canManageTeam(profile.role)) {
-    const { data } = await supabase
-      .from("invites")
-      .select("id, email, role, expires_at")
-      .eq("org_id", organisation.id)
-      .is("accepted_at", null)
-      .gte("expires_at", new Date().toISOString())
-      .order("created_at", { ascending: false })
-      .limit(10);
-    invites = (data as PendingInvite[] | null) ?? [];
-  }
 
   const firstName = profile.full_name?.trim().split(/\s+/)[0] ?? "there";
 
@@ -130,7 +112,16 @@ export default async function WorkspaceHomePage() {
 
           <div style={{ display: "grid", gap: 26 }}>
             {canManageTeam(profile.role) ? (
-              <InvitePanel invites={invites} />
+              <div className="panel">
+                <h2>Team</h2>
+                <p className="panel-sub">
+                  Invite analysts and field users, change roles and revoke pending invites from one
+                  place.
+                </p>
+                <Link href="/app/team" className="btn">
+                  Manage the team
+                </Link>
+              </div>
             ) : (
               <div className="panel">
                 <h2>Team access</h2>
