@@ -4,7 +4,7 @@ Short record of choices made while building, per §13 of the master prompt.
 
 ## Design language
 
-`design.html` is the visual source of truth: section order, grid, type scale, spacing, hairline
+`design.html` (a local reference, not part of this repository) is the visual source of truth: section order, grid, type scale, spacing, hairline
 rules, pill navigation, masked headlines, ticker, project rows, plan cards, archive rows, cinematic
 band, big stats, journal grid and footer are reproduced 1:1.
 
@@ -380,3 +380,10 @@ panel with underlined inputs, pill status labels and hairline rules — no new v
 - The report map is a placeholder; a real map snapshot needs a server-side renderer.
 - Rate limits (signup, login, ingest, customer API) are per instance; a shared store is needed at scale.
 - Delivery is synchronous with limited retries; a durable queue remains for hardening.
+
+## Public repository
+
+- **No default demo password:** `npm run seed` stops unless `SEED_PASSWORD` is set, because a
+  password written in public code would let anyone sign in to a seeded site.
+- **`design.html` is not shipped:** it is a design reference rather than part of the product, so it
+  stays on the author's machine and git ignores it.

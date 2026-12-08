@@ -1,7 +1,20 @@
 # Oline Industries — web platform
 
-Nigeria's eyes in the sky. Public marketing site and customer workspace for Oline Industries,
-built from `oline-master-prompt.md` and visually matched to `design.html` (see `DECISIONS.md`).
+**Live site:** https://oline-xi.vercel.app/
+
+Nigeria's eyes in the sky. Oline is an early prototype that uses satellite images to help spot oil
+theft and illegal refining in the Niger Delta.
+
+- **Web platform** (Next.js and Supabase): the public site, a customer workspace with an alerts map,
+  and a staff review queue.
+- **Detector** ([`pipeline/`](pipeline/README.md), Python, built with Claude Code): reads free
+  Sentinel-2 images, looks for scorched ground and heat, and posts possible sites to the platform
+  for a person to review.
+
+Sample alerts are made-up demo data. The detector uses fixed rules rather than a trained model, and
+none of its finds are verified yet.
+
+The platform was built from `oline-master-prompt.md` (see `DECISIONS.md`).
 
 Implemented: **phase 1 (foundation)**, **phase 2 (public site)**, **phase 3 (auth, organisations,
 invites, roles, approval gate)**, **phase 4 (seed data, live alerts map)**, **phase 5 (alerts list,
@@ -13,10 +26,6 @@ API with signed keys and dedupe, release-driven email/SMS/WhatsApp/webhook notif
 the read-only customer API)** and **phase 10 (hardening: Vitest and Playwright coverage, accessibility
 and mobile checks, Lighthouse performance work, CSP/HSTS and the deployment guide below)** and
 **phase 11.1 (team and profile pages, version control, and the tests and docs that go with them)**.
-
-The first detector, **rules-v0**, lives in [`pipeline/`](pipeline/README.md). It is a Python
-package that finds candidate refinery sites in free Sentinel-2 imagery and posts them, unreleased,
-to the ingest API below.
 
 ## Stack
 
@@ -205,7 +214,8 @@ npm run seed              # add missing demo data
 SEED_RESET=1 npm run seed # delete the demo organisations and their data first
 ```
 
-Every seeded user gets the password in `SEED_PASSWORD` (default `Oline-demo-2026!`); the staff
+Every seeded user gets the password in `SEED_PASSWORD`. There is no default: set your own, at
+least 12 characters, before seeding. The staff
 account is `staff@olineindustries.ng`. Seeded alerts are demo data: keep the demo label wherever
 they appear and never mix them with a customer's real watch areas.
 
@@ -414,7 +424,7 @@ Staff roles (`super_admin`, `oline_analyst`) land on `/admin`; everyone else is 
 | `OLINE_TEAM_INBOX` | no | Where demo and lead notifications are sent. |
 | `EMAIL_FROM` | no | Verified Resend sender. |
 | `NEXT_PUBLIC_MAP_STYLE_URL` | no | Vector basemap style URL. Defaults to OpenFreeMap Liberty; keep its attribution. |
-| `SEED_PASSWORD` | no | Password given to seeded demo users (used only by `npm run seed`). |
+| `SEED_PASSWORD` | for seeding | Password given to seeded demo users, at least 12 characters (used only by `npm run seed` and the tests). |
 | `CRON_SECRET` | for cron | Bearer token Vercel Cron sends to `/api/cron/reports`; the route returns 503 without it. |
 
 Test, migration and performance variables (not needed by the running app):
@@ -425,7 +435,7 @@ Test, migration and performance variables (not needed by the running app):
 | `E2E_STAFF_EMAIL` | no | Staff account for the release flow; defaults to `staff@olineindustries.ng`. |
 | `E2E_ORG_ADMIN_EMAIL` | no | Org admin for login/RLS/mobile; defaults to `admin@deltapipeline.example`. |
 | `E2E_ANALYST_EMAIL` | no | Analyst for verification; defaults to `analyst@deltapipeline.example`. |
-| `E2E_PASSWORD` | no | Password for those test accounts; falls back to `SEED_PASSWORD`, then `Oline-demo-2026!`. |
+| `E2E_PASSWORD` | no | Password for those test accounts; falls back to `SEED_PASSWORD`. |
 | `PERF_URL` | no | Lighthouse target; defaults to `http://localhost:3000`. |
 | `PERF_MIN` | no | Minimum median mobile performance score; defaults to `90`. |
 | `NEXT_DIST_DIR` | no | Build directory override used by Playwright (`.next-e2e`); the app defaults to `.next`. |

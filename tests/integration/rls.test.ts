@@ -4,11 +4,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const configured = Boolean(url && anonKey && serviceKey);
 
 const adminEmail = process.env.E2E_ORG_ADMIN_EMAIL ?? "admin@deltapipeline.example";
 const password =
-  process.env.E2E_PASSWORD?.trim() || process.env.SEED_PASSWORD?.trim() || "Oline-demo-2026!";
+  process.env.E2E_PASSWORD?.trim() || process.env.SEED_PASSWORD?.trim() || "";
+const configured = Boolean(url && anonKey && serviceKey && password);
 
 describe.skipIf(!configured)("RLS isolation against the live project", () => {
   let anon: SupabaseClient;

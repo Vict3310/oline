@@ -25,8 +25,12 @@ if (!url || !serviceKey) {
   process.exit(1);
 }
 
-// An empty SEED_PASSWORD= line must not become an empty password.
-const PASSWORD = process.env.SEED_PASSWORD?.trim() || "Oline-demo-2026!";
+// No default: a password written in the code is one that anyone can read.
+const PASSWORD = process.env.SEED_PASSWORD?.trim();
+if (!PASSWORD || PASSWORD.length < 12) {
+  console.error("Set SEED_PASSWORD (at least 12 characters) in .env.local before seeding.");
+  process.exit(1);
+}
 const STAFF_EMAIL = process.env.SEED_STAFF_EMAIL ?? "staff@olineindustries.ng";
 const RESET = process.env.SEED_RESET === "1";
 
@@ -481,7 +485,7 @@ async function main() {
   }
 
   console.log("\nDone. Demo sign-in details (password for every seeded user):");
-  console.log(`  password: ${PASSWORD}`);
+  console.log("  password: the SEED_PASSWORD you set");
   for (const user of USERS) {
     console.log(`  ${user.label.padEnd(13)} ${user.email}`);
   }

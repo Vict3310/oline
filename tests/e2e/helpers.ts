@@ -5,7 +5,8 @@ import dotenv from "dotenv";
 dotenv.config({ path: ".env.local", quiet: true });
 
 export const password =
-  process.env.E2E_PASSWORD?.trim() || process.env.SEED_PASSWORD?.trim() || "Oline-demo-2026!";
+  process.env.E2E_PASSWORD?.trim() || process.env.SEED_PASSWORD?.trim() || "";
+if (!password) console.warn("Sign-in tests need SEED_PASSWORD or E2E_PASSWORD in .env.local.");
 
 export const accounts = {
   staff: process.env.E2E_STAFF_EMAIL ?? "staff@olineindustries.ng",

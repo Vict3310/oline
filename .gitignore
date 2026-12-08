@@ -31,3 +31,6 @@ pipeline/data/exclusions.geojson
 __pycache__/
 *.egg-info/
 .pytest_cache/
+
+# local design reference, not part of the product
+design.html
