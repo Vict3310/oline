@@ -1,5 +1,5 @@
 {
   "type": "FeatureCollection",
-  "description": "Known illegal refinery sites for `oline-pipeline evaluate`. Copy to known-sites.geojson and add one Point per site with properties: name, source (e.g. 'Navy press release'), source_url, observed_on (YYYY-MM-DD), notes. Only add sites a source places on the map; record where each came from.",
+  "description": "Known illegal refinery sites for `oline-pipeline evaluate`. Copy to known-sites.geojson and add one Point per site with properties: name, source (e.g. 'Navy press release'), source_url, observed_on (YYYY-MM-DD), uncertainty_m (how far the real site may be from the point; a village placed from its name is often 2000-5000), notes. Record where each site came from.",
   "features": []
 }

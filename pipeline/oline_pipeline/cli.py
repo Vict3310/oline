@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 from oline_pipeline.config import MODEL_VERSION, PRESETS
-from oline_pipeline.evaluate import evaluate, load_points
+from oline_pipeline.evaluate import evaluate, load_points, random_baseline
 from oline_pipeline.ingest import alerts_from_collection, batches, check_key, post, serialize, sign
 
 
@@ -75,11 +75,25 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
         for f in collection["features"]
     ]
     sites = load_points(Path(args.sites))
-    result = evaluate(candidates, sites, args.radius, collection.get("oline", {}).get("area_km2"))
+    meta = collection.get("oline", {})
+    bbox = tuple(meta["bbox"]) if len(meta.get("bbox") or []) == 4 else None
+    result = evaluate(candidates, sites, args.radius, meta.get("area_km2"), bbox)
+    report = result.to_dict()
+    baseline = None
+    if bbox and candidates and result.sites_in_box:
+        baseline = random_baseline(len(candidates), sites, args.radius, bbox)
+        report["random_baseline"] = baseline
     out = (run if run.is_dir() else run.parent) / "evaluation.json"
-    out.write_text(json.dumps(result.to_dict(), indent=2))
+    out.write_text(json.dumps(report, indent=2))
+    if baseline:
+        print(
+            f"random points, same count ({baseline['trials']} trials): recall mean {baseline['recall_mean']} "
+            f"(95th pct {baseline['recall_p95']}), precision mean {baseline['precision_mean']} "
+            f"(95th pct {baseline['precision_p95']})"
+        )
     print(
-        f"known sites found: {result.sites_found}/{result.known_sites} (recall {result.recall})\n"
+        f"known sites inside the scanned box: {result.sites_in_box}/{result.known_sites}\n"
+        f"known sites found: {result.sites_found}/{result.sites_in_box} (recall {result.recall})\n"
         f"candidates on a known site: {result.matched_candidates}/{result.candidates} "
         f"(precision floor {result.precision_floor})\n"
         f"unconfirmed per 100 km²: {result.unconfirmed_per_100km2}\n"
@@ -167,7 +181,12 @@ def main(argv: list[str] | None = None) -> int:
     ev = sub.add_parser("evaluate", help="score a run against known sites")
     ev.add_argument("run", help="run folder or candidates.geojson")
     ev.add_argument("--sites", required=True, help="GeoJSON points of known sites")
-    ev.add_argument("--radius", type=float, default=250, help="match distance in metres (default 250)")
+    ev.add_argument(
+        "--radius",
+        type=float,
+        default=250,
+        help="match distance in metres (default 250); a site's uncertainty_m widens it",
+    )
     ev.set_defaults(func=cmd_evaluate)
 
     po = sub.add_parser("post", help="send a run to the ingest API (key in OLINE_INGEST_KEY)")

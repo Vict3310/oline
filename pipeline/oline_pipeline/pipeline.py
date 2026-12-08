@@ -54,7 +54,11 @@ def _read_window(label: str, scenes, grid: Grid) -> list[Observation]:
     observations = []
     for number, scene in enumerate(scenes, 1):
         started = time.monotonic()
-        obs = read_scene(scene, grid)
+        try:
+            obs = read_scene(scene, grid)
+        except Exception as error:  # one unreadable scene must not sink a whole run
+            _log(f"{label} {number}/{len(scenes)} {scene.id}: unreadable, skipped ({error})")
+            continue
         took = time.monotonic() - started
         if obs.valid_fraction < MIN_VALID_FRACTION:
             _log(f"{label} {number}/{len(scenes)} {scene.id}: outside swath, skipped ({took:.0f}s)")

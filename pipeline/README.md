@@ -85,12 +85,16 @@ most of a scene negative.
 
 ## Known sites and the numbers to report
 
-`evaluate` matches candidates to known sites within 250 m and reports:
+`evaluate` matches candidates to known sites within 250 m, or within a site's `uncertainty_m`
+when that is larger. It counts only sites inside the scanned box, and reports:
 
 - **Recall**: the share of known sites found. This is the headline number for the demo.
 - **Precision floor**: the share of candidates on a known site. It is only a floor because the
   list of known sites is never complete.
 - **Unconfirmed per 100 km²**: the false-alarm load a buyer's team would have to check.
+- **Random baseline**: what the same number of random points in the box would score. When sites
+  are placed only to a village, chance alone finds some of them, so a run counts as evidence only
+  if it beats this.
 
 Copy `data/known-sites.example.geojson` to `data/known-sites.geojson` and add one point per site,
 recording its source. Places to look:

@@ -76,11 +76,19 @@ def _scale_offset(asset: dict) -> tuple[float, float]:
     return float(scale), float(offset)
 
 
+def _is_public_cog(href: str) -> bool:
+    return href.startswith("https://") and href.lower().endswith((".tif", ".tiff"))
+
+
 def scene_from_item(item: dict) -> Scene | None:
     """Parse a STAC item dict; None when a band we need is missing."""
     props = item.get("properties", {})
     assets = item.get("assets", {})
     if any(name not in assets for name in (*BANDS, "scl")):
+        return None
+    # A few items link only to the requester-pays JPEG2000 archive (s3://sentinel-s2-l2a/...jp2)
+    # instead of the public cloud-optimised GeoTIFFs; those need an AWS account, so skip them.
+    if any(not _is_public_cog(assets[name].get("href", "")) for name in (*BANDS, "scl")):
         return None
 
     epsg = props.get("proj:epsg")
